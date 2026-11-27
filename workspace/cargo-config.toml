@@ -1,0 +1,21 @@
+# Shared by every Rust crate under ~/disk/sloppylab (cargo reads config from parent dirs).
+# Goal: compile each dependency once, keep disk small, keep builds fast.
+[build]
+target-dir = ".cache/target"   # relative to ~/disk/sloppylab (parent of .cargo/); one target dir for all crates: shared deps, one place to clean
+rustc-wrapper = "sccache"                                   # cross-project compile cache (~/Library/Caches/Mozilla.sccache)
+
+[profile.dev]
+debug = "line-tables-only"      # backtraces with file:line, ~5x smaller than full debuginfo
+incremental = true              # fast edit-compile for our own crates (sccache skips incremental crates)
+
+[profile.dev.package."*"]
+debug = false                   # no debuginfo for dependencies
+opt-level = 1                   # deps a bit faster at runtime; compiled once and cached
+
+[profile.release]
+debug = false
+strip = "debuginfo"
+incremental = false
+
+[cargo-new]
+vcs = "none"
